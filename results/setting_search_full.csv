@@ -1,0 +1,31 @@
+Method,lr,steps,Dice (shifted val),Empty preds
+TENT + self-prior,0.0001,1,0.7432507,6
+TENT + self-prior,0.0001,3,0.7420519,4
+TENT + self-prior,0.001,1,0.74588656,3
+TENT + self-prior,0.001,3,0.74189734,2
+TENT + self-prior,0.003,1,0.7382128,1
+TENT + self-prior,0.003,3,0.731021,2
+TENT + source-prior,0.0001,1,0.7426503,6
+TENT + source-prior,0.0001,3,0.73519874,8
+TENT + source-prior,0.001,1,0.7228794,5
+TENT + source-prior,0.001,3,0.73188984,1
+TENT + source-prior,0.003,1,0.71625787,2
+TENT + source-prior,0.003,3,0.7076162,3
+Mean-Teacher v3,0.0001,1,0.7511556,6
+Mean-Teacher v3,0.0001,3,0.75114924,6
+Mean-Teacher v3,0.001,1,0.7513513,6
+Mean-Teacher v3,0.001,3,0.7530268,6
+Mean-Teacher v3,0.003,1,0.74901974,5
+Mean-Teacher v3,0.003,3,0.7545241,4
+ActMAD (location),0.0001,1,0.7471502,3
+ActMAD (location),0.0001,3,0.7511428,2
+ActMAD (location),0.001,1,0.75379395,2
+ActMAD (location),0.001,3,0.7512164,1
+ActMAD (location),0.003,1,0.7521317,2
+ActMAD (location),0.003,3,0.74600536,1
+ActMAD (channel),0.0001,1,0.74712634,3
+ActMAD (channel),0.0001,3,0.7510342,2
+ActMAD (channel),0.001,1,0.7513656,2
+ActMAD (channel),0.001,3,0.7472322,2
+ActMAD (channel),0.003,1,0.74676096,2
+ActMAD (channel),0.003,3,0.7402352,1
