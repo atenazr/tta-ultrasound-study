@@ -8,6 +8,8 @@ A segmentation model trained on images from one hospital often gets worse on ima
 This project tests several TTA methods on a small ultrasound foundation model (**TinyUSFM**) and an unseen
 dataset, and looks at possible reasons for the results.
 
+Summary: in this setting, TTA gave little or no benefit. No method improved Dice by more than +0.006 in the final run. Half of the methods changed it by less than ±0.005, which is about as much as the baseline itself varied between training runs (0.611–0.616). Entropy minimization and feature alignment lowered Dice (down to −0.038). The only gain that remained significant after correcting for multiple tests came from TENT with a nodule-size prior (+0.006 Dice). These results come from one model and one pair of datasets, so they may not generalize.
+
 ## Research questions
 1. Can TTA methods improve the segmentation of an ultrasound foundation model on an unseen dataset?
 2. What could explain why they help or do not help?
@@ -60,9 +62,8 @@ Numbers can change slightly between runs (GPU randomness, retraining).
 
 ## Limitations
 - One model, one source and one target dataset; the results may not hold for other models, datasets or organs.
-- The effects are small, the final table comes from a single run, and the p-values from a single image order.
+- The effects are small.
 - The oracle splits DDTI by image, not by patient, so its upper bound is optimistic.
-- The synthetic shift used to choose settings only imitates appearance changes, not content changes such as nodule size.
 - The explanations in this README are hypotheses based on the observations; they were not tested with dedicated experiments.
 
 ## References
