@@ -8,14 +8,6 @@ A segmentation model trained on images from one hospital often gets worse on ima
 This project tests several TTA methods on a small ultrasound foundation model (**TinyUSFM**) and an unseen
 dataset, and looks at possible reasons for the results.
 
-**Summary:** in this setting, TTA gave little or no benefit. No method improved Dice by more than +0.006 in the
-final run. Half of the methods changed it by less than ±0.005, which is about as much as the baseline itself
-varied between training runs (0.611–0.616). Entropy minimization and feature alignment lowered Dice (down to −0.038).
-The only gain that remained significant after correcting for multiple tests came from TENT with a nodule-size prior
-(+0.006 Dice). These results come from one model and one pair of datasets, so they may not generalize.
-
----
-
 ## Research questions
 1. Can TTA methods improve the segmentation of an ultrasound foundation model on an unseen dataset?
 2. What could explain why they help or do not help?
@@ -46,41 +38,6 @@ The only gain that remained significant after correcting for multiple tests came
 - **Analysis:** per-image errors, activation statistics per layer, and an *oracle* upper bound
   (fine-tuning with DDTI labels, used only as a reference, not as a TTA method)
 
-## Results (Dice on DDTI)
-
-**Table 1. All methods in one run (full fine-tuning, baseline Dice 0.616)**
-
-"Better / worse" = images whose Dice changed by more than 0.02. "Area / GT" = predicted area / true area
-(below 1: masks smaller than the ground truth, above 1: larger).
-
-| Method | lr, steps | Dice gain | HD95 (px) | Better / worse | Area / GT | Wilcoxon p |
-|---|---|---|---|---|---|---|
-| No adaptation | – | – | 32.3 | – | 0.91 | – |
-| Flip TTA | – | −0.001 | 33.2 | 125 / 128 | 0.88 | 0.92 |
-| BN-Adapt v1 | – | −0.001 | 31.5 | 135 / 183 | 1.15 | 0.075 |
-| BN-Adapt v2 | – | +0.003 | 31.9 | 42 / 8 | 0.96 | 0.010 |
-| TENT v1 | 1e-4, 1 | −0.002 | 31.3 | 124 / 174 | 1.13 | 0.022 |
-| TENT v2 | 1e-4, 1 | −0.015 | 34.9 | 57 / 119 | 0.81 | <0.001 |
-| Mean-Teacher v1 | 1e-4, 1 | +0.003 | 32.6 | 127 / 122 | 0.88 | 0.58 |
-| Mean-Teacher v2 | 1e-4, 1 | −0.001 | 33.2 | 126 / 127 | 0.89 | 0.95 |
-| TENT + self-prior | 1e-3, 1 | −0.006 | 34.3 | 135 / 157 | 0.78 | 0.083 |
-| TENT + source-prior | 1e-4, 1 | +0.006 | 31.9 | 47 / 9 | 0.94 | <0.001 |
-| Mean-Teacher v3 | 3e-3, 3 | −0.010 | 32.0 | 133 / 155 | 0.77 | 0.080 |
-| ActMAD (location) | 1e-3, 1 | −0.026 | 35.0 | 138 / 216 | 1.48 | <0.001 |
-| ActMAD (channel) | 1e-3, 1 | −0.038 | 34.6 | 101 / 222 | 1.39 | <0.001 |
-
-With 12 methods tested, the Bonferroni threshold is p < 0.0042. In this run, TENT + source-prior is the only
-method with a gain below this threshold. The p-values come from one order of the test images.
-
-**Table 2. LoRA fine-tuning (batch size 16), TTA version 1, baseline Dice 0.606**
-
-| Method | Dice gain | Empty masks |
-|---|---|---|
-| Flip TTA | −0.002 | 6 |
-| BN-Adapt | +0.003 | 2 |
-| TENT (norm layers) | +0.001 | 1 |
-| TENT (LoRA weights) | −0.163 | 29 |
-| Mean-Teacher | +0.000 | 6 |
 
 ## Observations and possible explanations
 These are observations from a small number of runs. The explanations are hypotheses that were not tested directly.
@@ -98,15 +55,6 @@ These are observations from a small number of runs. The explanations are hypothe
    0.085–0.10 on a held-out half of DDTI (all weights: +0.12). This upper bound is optimistic (the split is by image,
    and the best epoch was chosen on the test half). Still, it suggests that the unsupervised losses tested here
    did not find a useful direction, rather than the model being unable to change.
-5. **Errors were concentrated in a minority of images.** 133 of 466 images (29%) had Dice < 0.5, and 45 had
-   Dice < 0.1. Changing the threshold changed Dice by at most +0.004, so calibration does not seem to be the main issue.
-6. **Small positive effects.** TENT + source-prior gave gains in both runs where it was tested (+0.018 and +0.006).
-   In the final run it changed only 0.25% of the pixels, and more images got better than worse (47 vs. 9).
-   BN-Adapt v2 gave very small gains (+0.001 to +0.003) in all three runs. These effects are small, and the
-   image-order test is still needed to confirm them.
-7. **The synthetic shift was a weak guide for choosing settings.** All settings scored within 0.71–0.75 on it,
-   and for Mean-Teacher v3 the chosen setting gave −0.010 on DDTI. An earlier run with the default setting gave
-   −0.003, but that was a different training run, so this comparison is only indicative.
 
 Numbers can change slightly between runs (GPU randomness, retraining).
 
@@ -121,9 +69,3 @@ Numbers can change slightly between runs (GPU randomness, retraining).
 - C. Ma et al., *TinyUSFM: Towards Compact and Efficient Ultrasound Foundation Models*, arXiv:2510.19239, 2025.
 - H. Gong et al., *Thyroid region prior guided attention for ultrasound segmentation of thyroid nodules*, Computers in Biology and Medicine, 2023 (TN3K).
 - L. Pedraza et al., *An open access thyroid ultrasound image database*, Proc. SPIE 9287, 2015 (DDTI).
-- S. Schneider et al., *Improving robustness against common corruptions by covariate shift adaptation*, NeurIPS 2020 (BN-Adapt).
-- D. Wang et al., *Tent: Fully Test-Time Adaptation by Entropy Minimization*, ICLR 2021.
-- Q. Wang et al., *Continual Test-Time Domain Adaptation*, CVPR 2022 (CoTTA).
-- M. Bateson et al., *Source-free domain adaptation for image segmentation*, Medical Image Analysis, 2022 (size prior).
-- M. J. Mirza et al., *ActMAD: Activation Matching to Align Distributions for Test-Time-Training*, CVPR 2023.
-- E. J. Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models*, ICLR 2022.
