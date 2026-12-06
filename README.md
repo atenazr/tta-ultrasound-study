@@ -30,7 +30,7 @@ The only gain that remained significant after correcting for multiple tests came
 | TTA protocol | online: adapt on a batch of 16 DDTI images, predict it, move on. DDTI masks are used **only** for scoring |
 | TTA settings | original methods: lr 1e-4, 1 step. Modified methods: lr and steps chosen on a synthetic shift of TN3K validation images (no DDTI labels) |
 
-**Domain gap (full fine-tuning, no adaptation):** Dice is **0.XX** on TN3K test and **0.62** on DDTI.
+**Domain gap (full fine-tuning, no adaptation):** Dice is **0.80** on TN3K test and **0.62** on DDTI.
 
 ## Methods
 - **Baselines:** no adaptation, Flip TTA (average of the image and its horizontal flip)
